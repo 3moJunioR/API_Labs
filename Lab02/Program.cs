@@ -1,6 +1,8 @@
-using WebApplication1.Data;
 using Microsoft.EntityFrameworkCore;
+using WebApplication1.Data;
 using WebApplication1.DTOs;
+using WebApplication1.Interfaces;
+using WebApplication1.Repositories;
 namespace WebApplication1
 {
     public class Program
@@ -14,7 +16,12 @@ namespace WebApplication1
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                options.IncludeXmlComments(xmlPath);
+            });
             builder.Services.AddDbContext<ITIDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
          //   builder.Services.AddAutoMapper(typeof(MappingProf));
@@ -23,6 +30,7 @@ namespace WebApplication1
                 options.AddPolicy("AllowAll",
                     builder => builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
             });
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
